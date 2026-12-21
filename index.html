@@ -3,57 +3,420 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Imperio Futbolero</title>
+  <title>FOOTBALL EMPIRE</title>
   <style>
-    :root { --bg:#0d1117; --card:#161b22; --txt:#e6edf3; --acc:#2ea043; --mut:#8b949e; }
-    * { box-sizing:border-box; font-family:system-ui,sans-serif; }
-    body { margin:0; background:var(--bg); color:var(--txt); padding:16px; }
-    .box { max-width:680px; margin:0 auto; background:var(--card); border-radius:12px; padding:16px; }
-    .row { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
-    .pill { background:#21262d; padding:8px 12px; border-radius:8px; font-size:14px; }
-    button { background:var(--acc); color:#fff; border:0; padding:10px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
-    button:disabled { opacity:.45; cursor:not-allowed; }
-    .log { margin-top:12px; font-size:14px; color:var(--mut); line-height:1.5; }
+    :root {
+      --bg: #070c0a;
+      --panel: #0e1713;
+      --panel-2: #13201a;
+      --border: #1e3329;
+      --text: #eaf5ef;
+      --muted: #8fa99c;
+      --accent: #18b86b;
+      --accent-2: #22d3ee;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+    }
+    .app { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand { font-weight: 800; letter-spacing: .5px; font-size: 1.05rem; }
+    .hud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: .85rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat small { color: var(--muted); display: block; font-size: .72rem; }
+    .stat strong { font-size: 1.05rem; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #04110a;
+      background: var(--accent);
+    }
+    button.sec {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .vs-box {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .score { font-size: 2rem; font-weight: 900; color: var(--accent-2); }
+    .log {
+      margin-top: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      font-size: .86rem;
+      line-height: 1.45;
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, monospace;
+      font-size: .8rem;
+      margin-top: 8px;
+    }
+    .list { display: grid; gap: 8px; margin-top: 10px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: .88rem;
+    }
+    .hidden { display: none; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2>Imperio Futbolero</h2>
-    <div class="row" id="hud"></div>
-    <div class="row">
-      <button id="btnMatch">Jugar partido (GRL)</button>
-      <button id="btnReset">Reiniciar día</button>
+  <div class="app">
+    <div class="card">
+      <div class="top">
+        <div class="brand">FOOTBALL EMPIRE</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="sec" onclick="switchTab('match')">Partido</button>
+          <button class="sec" onclick="switchTab('squad')">Plantilla</button>
+          <button class="sec" onclick="switchTab('missions')">Misiones</button>
+          <button class="sec" onclick="switchTab('save')">Respaldo</button>
+        </div>
+      </div>
+      <div class="hud" id="hud"></div>
+      <div class="grid-3" id="stats"></div>
     </div>
-    <div class="log" id="log">Listo para probar en enlace web.</div>
+
+    <div class="card" id="tab-match">
+      <div class="top">
+        <strong>Simulador Táctico en Vivo</strong>
+        <div style="display:flex; gap:6px;">
+          <button id="btnStart" onclick="startMatch()">Buscar rival (GRL)</button>
+          <button class="sec" onclick="resetDay()">Reiniciar día</button>
+        </div>
+      </div>
+      <div id="radar" class="log hidden">Buscando rival en el radar de GRL...</div>
+      <div id="vsCard" class="hidden">
+        <div class="vs-box">
+          <div>
+            <div id="homeName"><strong>Sol Imperial</strong></div>
+            <small id="homeGrl"></small>
+          </div>
+          <div>
+            <div class="score" id="score">0 - 0</div>
+            <small id="minute">Min 0'</small>
+          </div>
+          <div>
+            <div id="awayName"><strong>Club Volcán</strong></div>
+            <small id="awayGrl"></small>
+          </div>
+        </div>
+      </div>
+      <div class="log" id="matchLog">Listo para competir. Tu progreso se guarda automáticamente en este navegador.</div>
+    </div>
+
+    <div class="card hidden" id="tab-squad">
+      <div class="top">
+        <strong>5 Rarezas &amp; Mejoras</strong>
+        <button onclick="upgradeSquad()">Mejorar GRL (+1 · 400 Monedas)</button>
+      </div>
+      <div class="list" id="squadList"></div>
+    </div>
+
+    <div class="card hidden" id="tab-missions">
+      <strong>Misiones &amp; Pase</strong>
+      <div class="list" id="missionList"></div>
+    </div>
+
+    <div class="card hidden" id="tab-save">
+      <strong>Guardar / Exportar / Importar Progreso</strong>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
+        <button class="sec" onclick="exportSave()">Exportar JSON</button>
+        <button onclick="importSave()">Importar JSON</button>
+        <button class="sec" onclick="hardReset()">Borrar partida</button>
+      </div>
+      <textarea id="saveBox" placeholder="Aquí aparece tu respaldo JSON o pega uno para restaurar..."></textarea>
+    </div>
   </div>
+
   <script>
-    const RARITIES = ["Común","Raro","Épico","Legendario","Mítico"];
-    const KEY = "imperio_futbolero_v1";
-    const def = () => ({ grl:74, coins:500, gems:10, matchesLeft:10, rarityIdx:1 });
-    let s = JSON.parse(localStorage.getItem(KEY) || "null") || def();
-    const save = () => localStorage.setItem(KEY, JSON.stringify(s));
-    const render = () => {
-      document.getElementById("hud").innerHTML = `
-        <div class="pill">GRL: <b>${s.grl}</b></div>
-        <div class="pill">Rareza: <b>${RARITIES[s.rarityIdx]}</b></div>
-        <div class="pill">Monedas: <b>${s.coins}</b></div>
-        <div class="pill">Divisa 2: <b>${s.gems}</b></div>
-        <div class="pill">Partidos hoy: <b>${s.matchesLeft}/10</b></div>`;
-      document.getElementById("btnMatch").disabled = s.matchesLeft <= 0;
+    const STORAGE_KEY = 'football_empire_save_v1';
+    const RARITIES = ['Común', 'Raro', 'Épico', 'Mítico', 'Leyenda'];
+    const RIVALS = ['Club Volcán', 'Atlético Norte', 'Real Puerto', 'Deportivo Sur', 'Unión Central'];
+
+    const DEFAULT_STATE = {
+      club: 'Sol Imperial',
+      grl: 74,
+      rarityIdx: 1,
+      coins: 580,
+      tokens: 10,
+      matchesToday: 0,
+      maxMatches: 10,
+      streak: '0',
+      balance: 0,
+      formation: '4-3-3',
+      wins: 0,
+      missionsClaimed: { m1: false, m2: false }
     };
-    document.getElementById("btnMatch").onclick = () => {
-      if (s.matchesLeft <= 0) return;
-      const rival = s.grl + Math.floor(Math.random() * 7) - 3;
-      const win = s.grl >= rival || Math.random() > 0.45;
-      s.matchesLeft -= 1;
-      if (win) { s.coins += 120; s.gems += 2; if (Math.random() > 0.7) s.grl += 1; }
-      else { s.coins += 40; }
-      save(); render();
-      document.getElementById("log").textContent = win
-        ? `Victoria vs rival GRL ${rival}. +120 monedas, +2 divisa 2.`
-        : `Derrota vs rival GRL ${rival}. +40 monedas.`;
-    };
-    document.getElementById("btnReset").onclick = () => { s.matchesLeft = 10; save(); render(); };
+
+    let state = loadState();
+    let simTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function switchTab(name) {
+      for (const id of ['match', 'squad', 'missions', 'save']) {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== name);
+      }
+      render();
+    }
+
+    function startMatch() {
+      if (simTimer) return;
+      if (state.matchesToday >= state.maxMatches) {
+        logMsg('Límite diario alcanzado (10/10). Toca "Reiniciar día" para probar otra tanda.');
+        return;
+      }
+
+      const radar = document.getElementById('radar');
+      const vsCard = document.getElementById('vsCard');
+      const btnStart = document.getElementById('btnStart');
+      btnStart.disabled = true;
+      radar.classList.remove('hidden');
+      vsCard.classList.add('hidden');
+
+      setTimeout(() => {
+        const rivalName = RIVALS[Math.floor(Math.random() * RIVALS.length)];
+        const rivalGrl = Math.max(65, state.grl + Math.floor(Math.random() * 9) - 4);
+
+        radar.classList.add('hidden');
+        vsCard.classList.remove('hidden');
+        document.getElementById('homeName').innerHTML = `<strong>${state.club}</strong>`;
+        document.getElementById('homeGrl').textContent = `GRL ${state.grl}`;
+        document.getElementById('awayName').innerHTML = `<strong>${rivalName}</strong>`;
+        document.getElementById('awayGrl').textContent = `GRL ${rivalGrl}`;
+
+        let min = 0, hGoals = 0, aGoals = 0;
+        document.getElementById('score').textContent = '0 - 0';
+        logMsg(`Inicio: ${state.club} (${state.grl}) vs ${rivalName} (${rivalGrl}).`);
+
+        simTimer = setInterval(() => {
+          min += 15;
+          const diff = state.grl - rivalGrl;
+          if (Math.random() < 0.42 + diff * 0.02) hGoals++;
+          if (Math.random() < 0.36 - diff * 0.02) aGoals++;
+
+          document.getElementById('minute').textContent = `Min ${min}'`;
+          document.getElementById('score').textContent = `${hGoals} - ${aGoals}`;
+
+          if (min >= 90) {
+            clearInterval(simTimer);
+            simTimer = null;
+            btnStart.disabled = false;
+            finishMatch(rivalName, hGoals, aGoals);
+          }
+        }, 450);
+      }, 700);
+    }
+
+    function finishMatch(rivalName, hGoals, aGoals) {
+      state.matchesToday += 1;
+      let deltaCoins = 40;
+      let deltaTokens = 0;
+      let label = 'EMPATE';
+
+      if (hGoals > aGoals) {
+        label = 'VICTORIA';
+        deltaCoins = 130;
+        deltaTokens = 3;
+        state.streak = 'V';
+        state.balance += 130;
+        state.wins += 1;
+      } else if (hGoals < aGoals) {
+        label = 'DERROTA';
+        deltaCoins = 45;
+        state.streak = 'D';
+        state.balance -= 40;
+      } else {
+        state.streak = 'E';
+        deltaTokens = 1;
+      }
+
+      state.coins += deltaCoins;
+      state.tokens += deltaTokens;
+      if (state.wins > 0 && state.wins % 4 === 0 && state.rarityIdx < RARITIES.length - 1) {
+        state.rarityIdx += 1;
+        logMsg(`¡Subiste de rareza a ${RARITIES[state.rarityIdx]}!`);
+      }
+
+      saveState();
+      render();
+      logMsg(`Final ${hGoals}-${aGoals} vs ${rivalName} (${label}). +${deltaCoins} monedas, +${deltaTokens} divisa 2.`);
+    }
+
+    function upgradeSquad() {
+      if (state.coins < 400) {
+        logMsg('Necesitas 400 monedas para mejorar el GRL.');
+        return;
+      }
+      state.coins -= 400;
+      state.grl += 1;
+      saveState();
+      render();
+      logMsg(`Plantilla mejorada: nuevo GRL ${state.grl}.`);
+    }
+
+    function claimMission(id, rewardCoins, rewardTokens) {
+      if (state.missionsClaimed[id]) return;
+      state.missionsClaimed[id] = true;
+      state.coins += rewardCoins;
+      state.tokens += rewardTokens;
+      saveState();
+      render();
+    }
+
+    function resetDay() {
+      state.matchesToday = 0;
+      saveState();
+      render();
+      logMsg('Contador diario reiniciado (0/10).');
+    }
+
+    function exportSave() {
+      document.getElementById('saveBox').value = JSON.stringify(state, null, 2);
+    }
+
+    function importSave() {
+      try {
+        const parsed = JSON.parse(document.getElementById('saveBox').value);
+        state = { ...structuredClone(DEFAULT_STATE), ...parsed };
+        saveState();
+        render();
+        logMsg('Respaldo importado correctamente.');
+      } catch {
+        logMsg('JSON inválido. Revisa el texto antes de importar.');
+      }
+    }
+
+    function hardReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      render();
+      logMsg('Partida reiniciada desde cero.');
+    }
+
+    function logMsg(text) {
+      const box = document.getElementById('matchLog');
+      const div = document.createElement('div');
+      div.textContent = `[${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}] ${text}`;
+      box.prepend(div);
+    }
+
+    function render() {
+      document.getElementById('hud').innerHTML = `
+        <span class="pill">GRL: <strong>${state.grl}</strong></span>
+        <span class="pill">Rareza: <strong>${RARITIES[state.rarityIdx]}</strong></span>
+        <span class="pill">Monedas: <strong>${state.coins}</strong></span>
+        <span class="pill">Divisa 2: <strong>${state.tokens}</strong></span>
+        <span class="pill">Partidos: <strong>${state.matchesToday}/${state.maxMatches}</strong></span>
+      `;
+      document.getElementById('stats').innerHTML = `
+        <div class="stat"><small>FORMACIÓN</small><strong>${state.formation}</strong></div>
+        <div class="stat"><small>RACHA</small><strong>${state.streak}</strong></div>
+        <div class="stat"><small>BALANCE</small><strong>${state.balance >= 0 ? '+' : ''}${state.balance}</strong></div>
+      `;
+      document.getElementById('btnStart').disabled = Boolean(simTimer) || state.matchesToday >= state.maxMatches;
+
+      document.getElementById('squadList').innerHTML = RARITIES.map((r, i) => `
+        <div class="row">
+          <span><strong>${r}</strong></span>
+          <span>${i <= state.rarityIdx ? 'Desbloqueada' : 'Bloqueada'}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('missionList').innerHTML = `
+        <div class="row">
+          <span>Jugar 3 partidos (Victorias actuales: ${state.wins})</span>
+          <button ${state.missionsClaimed.m1 || state.matchesToday < 3 ? 'disabled' : ''} onclick="claimMission('m1', 250, 2)">
+            ${state.missionsClaimed.m1 ? 'Reclamada' : 'Reclamar +250'}
+          </button>
+        </div>
+        <div class="row">
+          <span>Conseguir 2 victorias</span>
+          <button ${state.missionsClaimed.m2 || state.wins < 2 ? 'disabled' : ''} onclick="claimMission('m2', 400, 5)">
+            ${state.missionsClaimed.m2 ? 'Reclamada' : 'Reclamar +400'}
+          </button>
+        </div>
+      `;
+    }
+
     render();
   </script>
 </body>
