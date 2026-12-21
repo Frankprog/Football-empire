@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Imperio Futbolero</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --txt:#e6edf3; --acc:#2ea043; --mut:#8b949e; }
+    * { box-sizing:border-box; font-family:system-ui,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--txt); padding:16px; }
+    .box { max-width:680px; margin:0 auto; background:var(--card); border-radius:12px; padding:16px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; margin:12px 0; }
+    .pill { background:#21262d; padding:8px 12px; border-radius:8px; font-size:14px; }
+    button { background:var(--acc); color:#fff; border:0; padding:10px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.45; cursor:not-allowed; }
+    .log { margin-top:12px; font-size:14px; color:var(--mut); line-height:1.5; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Imperio Futbolero</h2>
+    <div class="row" id="hud"></div>
+    <div class="row">
+      <button id="btnMatch">Jugar partido (GRL)</button>
+      <button id="btnReset">Reiniciar día</button>
+    </div>
+    <div class="log" id="log">Listo para probar en enlace web.</div>
+  </div>
+  <script>
+    const RARITIES = ["Común","Raro","Épico","Legendario","Mítico"];
+    const KEY = "imperio_futbolero_v1";
+    const def = () => ({ grl:74, coins:500, gems:10, matchesLeft:10, rarityIdx:1 });
+    let s = JSON.parse(localStorage.getItem(KEY) || "null") || def();
+    const save = () => localStorage.setItem(KEY, JSON.stringify(s));
+    const render = () => {
+      document.getElementById("hud").innerHTML = `
+        <div class="pill">GRL: <b>${s.grl}</b></div>
+        <div class="pill">Rareza: <b>${RARITIES[s.rarityIdx]}</b></div>
+        <div class="pill">Monedas: <b>${s.coins}</b></div>
+        <div class="pill">Divisa 2: <b>${s.gems}</b></div>
+        <div class="pill">Partidos hoy: <b>${s.matchesLeft}/10</b></div>`;
+      document.getElementById("btnMatch").disabled = s.matchesLeft <= 0;
+    };
+    document.getElementById("btnMatch").onclick = () => {
+      if (s.matchesLeft <= 0) return;
+      const rival = s.grl + Math.floor(Math.random() * 7) - 3;
+      const win = s.grl >= rival || Math.random() > 0.45;
+      s.matchesLeft -= 1;
+      if (win) { s.coins += 120; s.gems += 2; if (Math.random() > 0.7) s.grl += 1; }
+      else { s.coins += 40; }
+      save(); render();
+      document.getElementById("log").textContent = win
+        ? `Victoria vs rival GRL ${rival}. +120 monedas, +2 divisa 2.`
+        : `Derrota vs rival GRL ${rival}. +40 monedas.`;
+    };
+    document.getElementById("btnReset").onclick = () => { s.matchesLeft = 10; save(); render(); };
+    render();
+  </script>
+</body>
+</html>
